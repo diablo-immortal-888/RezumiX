@@ -1,0 +1,8 @@
+{
+  "name": "Career Pivot Coach",
+  "description": "AI-powered personalized career transition platform for skill discovery, transition roadmaps, real-time resume feedback, and direct mentoring.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

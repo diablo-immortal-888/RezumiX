@@ -1,0 +1,429 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private career profile storing user background, skills, interests, and transition targets.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified user email address."
+        },
+        "currentRole": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Current role or student status."
+        },
+        "educationBackground": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Degree, certification, or educational background."
+        },
+        "yearsExperience": {
+          "type": "number",
+          "description": "Total years of professional experience (0 to 60)."
+        },
+        "existingSkills": {
+          "type": "array",
+          "description": "List of existing technical and transferable skills (up to 25)."
+        },
+        "interests": {
+          "type": "array",
+          "description": "List of career domains and interests (up to 15)."
+        },
+        "careerGoals": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600,
+          "description": "User-stated career transition objectives."
+        },
+        "targetRole": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Active target role for the transition."
+        },
+        "weeklyHoursAvailable": {
+          "type": "number",
+          "description": "Weekly study hours committed to the transition (1 to 60)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "currentRole",
+        "educationBackground",
+        "yearsExperience",
+        "existingSkills",
+        "interests",
+        "careerGoals",
+        "targetRole",
+        "weeklyHoursAvailable",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TransitionRoadmap": {
+      "title": "TransitionRoadmap",
+      "description": "Personalized career transition roadmap with transferable skills, gaps, and interactive learning modules.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user owning this roadmap."
+        },
+        "targetRole": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Target role title for this transition."
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Why this career pivot fits the user's background."
+        },
+        "salaryBand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Typical compensation range context."
+        },
+        "demandOutlook": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Industry hiring outlook."
+        },
+        "estimatedWeeks": {
+          "type": "number",
+          "description": "Estimated weeks to transition readiness (1 to 104)."
+        },
+        "transferableSkills": {
+          "type": "array",
+          "description": "Matched transferable skills from user profile (up to 20)."
+        },
+        "skillGaps": {
+          "type": "array",
+          "description": "Core skills to build for target role (up to 20)."
+        },
+        "modules": {
+          "type": "array",
+          "description": "Ordered interactive learning modules (1 to 12)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived", "completed"],
+          "description": "Lifecycle status of the roadmap."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "targetRole",
+        "rationale",
+        "salaryBand",
+        "demandOutlook",
+        "estimatedWeeks",
+        "transferableSkills",
+        "skillGaps",
+        "modules",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResumeReview": {
+      "title": "ResumeReview",
+      "description": "Saved real-time AI resume feedback report and upgraded professional resume tailored to a target career pivot role.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user owning this resume review."
+        },
+        "targetRole": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Target role evaluated against."
+        },
+        "resumeExcerpt": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 4000,
+          "description": "Resume text submitted for review."
+        },
+        "readinessScore": {
+          "type": "number",
+          "description": "Resume readiness score for the target role (0 to 100)."
+        },
+        "positioningHeadline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Suggested positioning headline for the resume."
+        },
+        "summaryFeedback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "High-level positioning assessment."
+        },
+        "matchedKeywords": {
+          "type": "array",
+          "description": "Aligned role keywords found in resume (up to 25)."
+        },
+        "missingKeywords": {
+          "type": "array",
+          "description": "Key target role terms missing from resume (up to 25)."
+        },
+        "bulletRewrites": {
+          "type": "array",
+          "description": "Targeted bullet point rewrites (up to 8)."
+        },
+        "improvedResumeText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 6000,
+          "description": "Complete professionally rewritten resume ready for applications."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "targetRole",
+        "resumeExcerpt",
+        "readinessScore",
+        "positioningHeadline",
+        "summaryFeedback",
+        "matchedKeywords",
+        "missingKeywords",
+        "bulletRewrites",
+        "improvedResumeText",
+        "createdAt"
+      ]
+    },
+    "MentorSession": {
+      "title": "MentorSession",
+      "description": "Booked 1:1 career transition mentorship session with preparation agenda.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user booking the session."
+        },
+        "mentorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier of the selected mentor."
+        },
+        "mentorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Mentor full name."
+        },
+        "mentorRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Mentor title and specialization."
+        },
+        "scheduledDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40,
+          "description": "Scheduled date string."
+        },
+        "scheduledSlot": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "description": "Scheduled time slot."
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240,
+          "description": "Primary mentorship session focus."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Preparation questions and background notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "completed", "cancelled"],
+          "description": "Session status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "mentorId",
+        "mentorName",
+        "mentorRole",
+        "scheduledDate",
+        "scheduledSlot",
+        "topic",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InterviewSession": {
+      "title": "InterviewSession",
+      "description": "Completed AI mock interview practice session with questions, candidate answers, and real-time coaching feedback.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user owning this mock interview session."
+        },
+        "targetRole": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Target transition role practiced."
+        },
+        "roundType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Interview format practiced."
+        },
+        "difficulty": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Interview seniority difficulty level."
+        },
+        "averageScore": {
+          "type": "number",
+          "description": "Average readiness score across answered questions (0 to 100)."
+        },
+        "questionsCompleted": {
+          "type": "number",
+          "description": "Number of interview questions completed (1 to 10)."
+        },
+        "entries": {
+          "type": "array",
+          "description": "Answered interview questions, scores, and coach feedback (1 to 10)."
+        },
+        "summaryTakeaway": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1200,
+          "description": "Overall interview debrief summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "targetRole",
+        "roundType",
+        "difficulty",
+        "averageScore",
+        "questionsCompleted",
+        "entries",
+        "summaryTakeaway",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only career profile document storing PII and transition goals."
+    },
+    "/users/{userId}/roadmaps/{roadmapId}": {
+      "schema": { "$ref": "#/entities/TransitionRoadmap" },
+      "description": "User's saved personalized transition roadmaps and interactive module progress."
+    },
+    "/users/{userId}/resumeReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ResumeReview" },
+      "description": "User's saved AI resume evaluation and professional rewrite history."
+    },
+    "/users/{userId}/mentorSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/MentorSession" },
+      "description": "User's booked 1:1 mentor sessions and preparation agendas."
+    },
+    "/users/{userId}/interviewSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/InterviewSession" },
+      "description": "User's saved mock interview practice sessions and real-time coaching evaluations."
+    }
+  }
+}

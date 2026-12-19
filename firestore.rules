@@ -1,0 +1,306 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core security helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(arr, maxItems) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidMapList(arr, minItems, maxItems) {
+      return arr is list
+        && arr.size() >= minItems
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || arr[0] is map);
+    }
+
+    // Validation blueprint: UserProfile
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'currentRole', 'educationBackground',
+          'yearsExperience', 'existingSkills', 'interests', 'careerGoals',
+          'targetRole', 'weeklyHoursAvailable', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'currentRole', 'educationBackground',
+          'yearsExperience', 'existingSkills', 'interests', 'careerGoals',
+          'targetRole', 'weeklyHoursAvailable', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isBoundedString(data.displayName, 1, 100)
+        && isBoundedString(data.email, 3, 160)
+        && isBoundedString(data.currentRole, 0, 120)
+        && isBoundedString(data.educationBackground, 0, 200)
+        && (data.yearsExperience is int || data.yearsExperience is float)
+        && data.yearsExperience >= 0 && data.yearsExperience <= 60
+        && isValidStringList(data.existingSkills, 25)
+        && isValidStringList(data.interests, 15)
+        && isBoundedString(data.careerGoals, 0, 600)
+        && isBoundedString(data.targetRole, 0, 120)
+        && (data.weeklyHoursAvailable is int || data.weeklyHoursAvailable is float)
+        && data.weeklyHoursAvailable >= 1 && data.weeklyHoursAvailable <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: TransitionRoadmap
+    function isValidRoadmap(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'targetRole', 'rationale', 'salaryBand', 'demandOutlook',
+          'estimatedWeeks', 'transferableSkills', 'skillGaps', 'modules',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'targetRole', 'rationale', 'salaryBand', 'demandOutlook',
+          'estimatedWeeks', 'transferableSkills', 'skillGaps', 'modules',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.targetRole, 2, 120)
+        && isBoundedString(data.rationale, 1, 1000)
+        && isBoundedString(data.salaryBand, 1, 80)
+        && isBoundedString(data.demandOutlook, 1, 120)
+        && (data.estimatedWeeks is int || data.estimatedWeeks is float)
+        && data.estimatedWeeks >= 1 && data.estimatedWeeks <= 104
+        && isValidStringList(data.transferableSkills, 20)
+        && isValidStringList(data.skillGaps, 20)
+        && isValidMapList(data.modules, 1, 12)
+        && data.status in ['active', 'archived', 'completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: ResumeReview
+    function isValidResumeReview(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'targetRole', 'resumeExcerpt', 'readinessScore',
+          'positioningHeadline', 'summaryFeedback', 'matchedKeywords',
+          'missingKeywords', 'bulletRewrites', 'improvedResumeText', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'targetRole', 'resumeExcerpt', 'readinessScore',
+          'positioningHeadline', 'summaryFeedback', 'matchedKeywords',
+          'missingKeywords', 'bulletRewrites', 'improvedResumeText', 'createdAt'
+        ])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.targetRole, 2, 120)
+        && isBoundedString(data.resumeExcerpt, 20, 4000)
+        && (data.readinessScore is int || data.readinessScore is float)
+        && data.readinessScore >= 0 && data.readinessScore <= 100
+        && isBoundedString(data.positioningHeadline, 0, 240)
+        && isBoundedString(data.summaryFeedback, 1, 1200)
+        && isValidStringList(data.matchedKeywords, 25)
+        && isValidStringList(data.missingKeywords, 25)
+        && isValidMapList(data.bulletRewrites, 0, 8)
+        && isBoundedString(data.improvedResumeText, 0, 6000)
+        && data.createdAt is timestamp;
+    }
+
+    // Validation blueprint: MentorSession
+    function isValidMentorSession(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'mentorId', 'mentorName', 'mentorRole',
+          'scheduledDate', 'scheduledSlot', 'topic', 'notes',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'mentorId', 'mentorName', 'mentorRole',
+          'scheduledDate', 'scheduledSlot', 'topic', 'notes',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.mentorId)
+        && isBoundedString(data.mentorId, 1, 64)
+        && isBoundedString(data.mentorName, 1, 100)
+        && isBoundedString(data.mentorRole, 1, 120)
+        && isBoundedString(data.scheduledDate, 4, 40)
+        && isBoundedString(data.scheduledSlot, 3, 40)
+        && isBoundedString(data.topic, 3, 240)
+        && isBoundedString(data.notes, 0, 1000)
+        && data.status in ['scheduled', 'completed', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: InterviewSession
+    function isValidInterviewSession(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'targetRole', 'roundType', 'difficulty',
+          'averageScore', 'questionsCompleted', 'entries',
+          'summaryTakeaway', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'targetRole', 'roundType', 'difficulty',
+          'averageScore', 'questionsCompleted', 'entries',
+          'summaryTakeaway', 'createdAt'
+        ])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.targetRole, 2, 120)
+        && isBoundedString(data.roundType, 2, 80)
+        && isBoundedString(data.difficulty, 2, 40)
+        && (data.averageScore is int || data.averageScore is float)
+        && data.averageScore >= 0 && data.averageScore <= 100
+        && (data.questionsCompleted is int || data.questionsCompleted is float)
+        && data.questionsCompleted >= 1 && data.questionsCompleted <= 10
+        && isValidMapList(data.entries, 1, 10)
+        && isBoundedString(data.summaryTakeaway, 0, 1200)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'currentRole', 'educationBackground',
+          'yearsExperience', 'existingSkills', 'interests',
+          'careerGoals', 'targetRole', 'weeklyHoursAvailable', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isVerified() && isValidId(userId);
+
+      match /roadmaps/{roadmapId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(roadmapId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(roadmapId)
+          && isValidRoadmap(incoming(), userId)
+          && incoming().status == 'active'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(roadmapId)
+          && isValidRoadmap(incoming(), userId)
+          && existing().status != 'completed'
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['modules', 'status', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isVerified() && isValidId(userId) && isValidId(roadmapId);
+      }
+
+      match /resumeReviews/{reviewId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(reviewId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(reviewId)
+          && isValidResumeReview(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isOwner(userId) && isVerified() && isValidId(userId) && isValidId(reviewId);
+      }
+
+      match /mentorSessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidMentorSession(incoming(), userId)
+          && incoming().status == 'scheduled'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidMentorSession(incoming(), userId)
+          && existing().status == 'scheduled'
+          && incoming().ownerId == existing().ownerId
+          && incoming().mentorId == existing().mentorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['scheduledDate', 'scheduledSlot', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['topic', 'notes', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isVerified() && isValidId(userId) && isValidId(sessionId);
+      }
+
+      match /interviewSessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidInterviewSession(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isOwner(userId) && isVerified() && isValidId(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}
